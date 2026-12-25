@@ -1,16 +1,13 @@
 
-import requests
 from bs4 import BeautifulSoup
-from collections.abc import Iterable
 
 
-def formatStar(tdNumber, session):
+def formatStar(tdNumber):
     if tdNumber[0] == 0:
         hrefs = tdNumber[1].find_all("a")
         href = hrefs[0].attrs["href"]
         link = href if href.startswith("http") else "https://en.wikipedia.org" + href
-        images = getImages(link, session)
-        return "name", tdNumber[1].text, images
+        return "name", tdNumber[1].text, link
     if tdNumber[0] == 1:
         return "distance", tdNumber[1].text, None
     if tdNumber[0] == 2:
@@ -149,15 +146,8 @@ def formatStarNineTdsWithConstelation(tdNumber):
         return "stellarParallax", tdNumber[1].text
     return "none", 0
 
-def getImages(link, session):
-    # Ensure Wikipedia allows scraping by setting a realistic User-Agent
-    session.headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-
-    page = session.get(link)
-    if page.status_code != 200:
-        return []
-
-    soup = BeautifulSoup(page.content, "html.parser")
+def getImages(html):
+    soup = BeautifulSoup(html, "html.parser")
     images = []
 
     # 1) Extract images inside infobox from either td.infobox-image or centered container

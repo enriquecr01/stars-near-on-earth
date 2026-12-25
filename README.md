@@ -9,8 +9,8 @@ This repository is related to the scrap the information and return a API.
 ## Features
 
 - beautiful soup is used to do the data extraction.
-- Depending on the cores of the team that executes the process.
-- The multiprocessing technique is used. Since Python hosting only has one core. You can select the type of process you want to use to display the information. Either load the saved stars or use the API and scrape.
+- Requests to Wikipedia follow the [Wikimedia robot policy](https://wikitech.wikimedia.org/wiki/Robot_policy): 3 parallel requests, 4 per second, and a pause when Wikipedia asks for it.
+- The result is saved in memory for 24 hours, because a full scrape takes about 30 seconds. If some pages fail, only those pages are requested again after 30 minutes.
 
 ![Showing the image of the star obtained by Wikipedia.](https://enriquechavezr.com/wp-content/uploads/2023/12/Stars_Near_Earth_4.png)
 
@@ -50,10 +50,10 @@ This starts the API on `http://127.0.0.1:5000` in debug mode.
 Available endpoints:
 
 - `GET /` — health check, returns `Hello World`.
-- `GET /getStars` — scrapes and returns the processed star data.
+- `GET /getStars` — returns the processed star data. The first call after a start waits for the scrape. Returns 503 if Wikipedia cannot be scraped.
 
 To run it the way production does (via Gunicorn):
 
 ```bash
-gunicorn app:app
+gunicorn app:app --workers 1 --threads 8
 ```

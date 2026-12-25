@@ -17,4 +17,6 @@ COPY . ./
 # Railway requires listening on 0.0.0.0 and $PORT
 EXPOSE 8080
 
-CMD ["gunicorn", "app:app", "-b", "0.0.0.0:8080", "--workers", "2"]
+# One worker, so the scraped stars and the request limit are shared.
+# Threads keep the API responsive while a scrape runs.
+CMD ["gunicorn", "app:app", "-b", "0.0.0.0:8080", "--workers", "1", "--threads", "8"]

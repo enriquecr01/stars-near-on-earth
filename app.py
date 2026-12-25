@@ -1,7 +1,15 @@
-from flask import Flask, jsonify
+import logging
+
+from flask import Flask
 from flask_cors import CORS
-import time
-from web_scraping import printPage
+
+from stars_cache import StarsCache
+from web_scraping import scrapeStars
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+starsCache = StarsCache(scrapeStars)
 
 app = Flask(__name__)
 
@@ -17,12 +25,11 @@ def print_name(name):
 
 @app.route('/getStars')
 def getStars():
-    start = time.time()
-    print("Started Timer")
-    data = printPage()
-    end = time.time()
-    print(end - start)
-    return data
+    try:
+        return starsCache.get()
+    except Exception:
+        logger.exception("Could not scrape the stars")
+        return {"error": "Could not scrape the stars from Wikipedia"}, 503
 
 if __name__ == '__main__':
     app.run(debug=True)
